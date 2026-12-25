@@ -1,0 +1,90 @@
+diff --git a/data/autosuspend.hwdb b/data/autosuspend.hwdb
+index 444725f3..2178bd2e 100644
+--- a/data/autosuspend.hwdb
++++ b/data/autosuspend.hwdb
+@@ -95,7 +95,6 @@ usb:v1C7Ap05A1*
+  ID_PERSIST=0
+ 
+ # Supported by libfprint driver elan
+-usb:v04F3p0903*
+ usb:v04F3p0907*
+ usb:v04F3p0C01*
+ usb:v04F3p0C02*
+@@ -177,6 +176,7 @@ usb:v04F3p0CB6*
+  ID_PERSIST=0
+ 
+ # Supported by libfprint driver elanpress
++usb:v04F3p0903*
+ usb:v04F3p0C3D*
+ usb:v04F3p0C4B*
+ usb:v04F3p0C4D*
+diff --git a/libfprint/drivers/elan.h b/libfprint/drivers/elan.h
+index e41fb58f..1141aa95 100644
+--- a/libfprint/drivers/elan.h
++++ b/libfprint/drivers/elan.h
+@@ -163,7 +163,6 @@ static const struct elan_cmd stop_cmd = {
+ };
+ 
+ static const FpIdEntry elan_id_table[] = {
+-  {.vid = ELAN_VEND_ID,  .pid = 0x0903, .driver_data = ELAN_ALL_DEV},
+   {.vid = ELAN_VEND_ID,  .pid = 0x0907, .driver_data = ELAN_0907},
+   {.vid = ELAN_VEND_ID,  .pid = 0x0c01, .driver_data = ELAN_ALL_DEV},
+   {.vid = ELAN_VEND_ID,  .pid = 0x0c02, .driver_data = ELAN_ALL_DEV},
+diff --git a/libfprint/drivers/elanpress.c b/libfprint/drivers/elanpress.c
+index f7a220f7..a7b56546 100644
+--- a/libfprint/drivers/elanpress.c
++++ b/libfprint/drivers/elanpress.c
+@@ -1144,6 +1144,14 @@ elanpress_dim_cb (FpiUsbTransfer *transfer, FpDevice *dev,
+       return;
+     }
+ 
++  if (fpi_device_get_driver_data (dev) == ELANPRESS_0903 &&
++      (self->frame_width != 96 || self->frame_height != 96) &&
++      !g_getenv ("FP_ELANPRESS_THRESHOLD"))
++    {
++      self->params.threshold = ELANPRESS_0903_OTHER_THRESHOLD;
++      fp_dbg ("not a 96x96 pad, threshold %.2f", self->params.threshold);
++    }
++
+   fpi_ssm_next_state (transfer->ssm);
+ }
+ 
+diff --git a/libfprint/drivers/elanpress.h b/libfprint/drivers/elanpress.h
+index 7d77ae7d..3dafd3b7 100644
+--- a/libfprint/drivers/elanpress.h
++++ b/libfprint/drivers/elanpress.h
+@@ -89,7 +89,13 @@ G_DECLARE_FINAL_TYPE (FpiDeviceElanPress, fpi_device_elanpress, FPI,
+                       DEVICE_ELANPRESS, FpDevice);
+ 
+ 
++/* 04f3:0903 is also sold as an 80x80 pad, where others report non-enrolled
++ * fingers scoring far higher than on the 96x96 one. Not measured here, so any
++ * size but 96x96 gets this strict cutoff. */
++#define ELANPRESS_0903_OTHER_THRESHOLD 0.95
++
+ enum {
++  ELANPRESS_0903,
+   ELANPRESS_0C3D,
+   ELANPRESS_0C4B,
+   ELANPRESS_0C4D,
+@@ -98,6 +104,12 @@ enum {
+ };
+ 
+ static const ElanpressDeviceConfig elanpress_devices[] = {
++  /* 96x96 (ASUS VivoBook X515DAP, fw 0x0170), one subject. Full-search
++   * scores (FP_ELANPRESS_THRESHOLD=1.5) against a 20-touch enrolment: 20
++   * touches of the enrolled finger 0.710 to 0.857, 10 non-enrolled touches
++   * at most 0.514. Provisional: few impostor touches, no second person.
++   * Only for 96x96 pads, see ELANPRESS_0903_OTHER_THRESHOLD. */
++  [ELANPRESS_0903] = { 0.70, 20, 3, 0.85 },
+   /* 64x88. 140-image pool, one subject: 0/91 impostor images accepted, ~60%
+    * of genuine touches. Re-processing that pool's raw frames, one image per
+    * enroll touch instead of three accepted a fifth fewer genuine touches,
+@@ -128,6 +140,7 @@ static const ElanpressDeviceConfig elanpress_devices[] = {
+ };
+ 
+ static const FpIdEntry elanpress_id_table[] = {
++  {.vid = ELANPRESS_VEND_ID, .pid = 0x0903, .driver_data = ELANPRESS_0903, },
+   {.vid = ELANPRESS_VEND_ID, .pid = 0x0c3d, .driver_data = ELANPRESS_0C3D, },
+   {.vid = ELANPRESS_VEND_ID, .pid = 0x0c4b, .driver_data = ELANPRESS_0C4B, },
+   {.vid = ELANPRESS_VEND_ID, .pid = 0x0c4d, .driver_data = ELANPRESS_0C4D, },
