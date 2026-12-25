@@ -80,7 +80,8 @@ round are lower bounds.
   of the disk, can read them.
 - **No liveness detection.**
 - **No thermal cutoff.** The driver turns off libfprint's 3-minute limit, so a
-  lock screen can keep the sensor on. Long locks and suspend are not tested yet.
+  lock screen can keep the sensor on. Unlocking with hyprlock worked after a
+  long lock and after suspend on the test laptop.
 - **Sizes other than 96x96** use a 0.95 cutoff. That value is borrowed from
   0xbitx/elanpress and was not tested here.
 
