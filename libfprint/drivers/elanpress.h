@@ -99,9 +99,11 @@ enum {
 };
 
 static const ElanpressDeviceConfig elanpress_devices[] = {
-  /* ASUS VivoBook X515DAP. Not measured yet: the strictest cutoff used by
-   * the sibling pads, until genuine and impostor scores are collected. */
-  [ELANPRESS_0903] = { 0.86, 20, 3, 0.85 },
+  /* 96x96 (ASUS VivoBook X515DAP, fw 0x0170), one subject. Full-search
+   * scores (FP_ELANPRESS_THRESHOLD=1.5) against a 20-touch enrolment: 20
+   * touches of the enrolled finger 0.710 to 0.857, 10 non-enrolled touches
+   * at most 0.514. Provisional: few impostor touches, no second person. */
+  [ELANPRESS_0903] = { 0.70, 20, 3, 0.85 },
   /* 64x88. 140-image pool, one subject: 0/91 impostor images accepted, ~60%
    * of genuine touches. Re-processing that pool's raw frames, one image per
    * enroll touch instead of three accepted a fifth fewer genuine touches,
