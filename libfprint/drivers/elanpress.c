@@ -1144,6 +1144,14 @@ elanpress_dim_cb (FpiUsbTransfer *transfer, FpDevice *dev,
       return;
     }
 
+  if (fpi_device_get_driver_data (dev) == ELANPRESS_0903 &&
+      (self->frame_width != 96 || self->frame_height != 96) &&
+      !g_getenv ("FP_ELANPRESS_THRESHOLD"))
+    {
+      self->params.threshold = ELANPRESS_0903_OTHER_THRESHOLD;
+      fp_dbg ("not a 96x96 pad, threshold %.2f", self->params.threshold);
+    }
+
   fpi_ssm_next_state (transfer->ssm);
 }
 

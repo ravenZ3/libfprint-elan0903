@@ -89,6 +89,11 @@ G_DECLARE_FINAL_TYPE (FpiDeviceElanPress, fpi_device_elanpress, FPI,
                       DEVICE_ELANPRESS, FpDevice);
 
 
+/* 04f3:0903 is also sold as an 80x80 pad, where others report non-enrolled
+ * fingers scoring far higher than on the 96x96 one. Not measured here, so any
+ * size but 96x96 gets this strict cutoff. */
+#define ELANPRESS_0903_OTHER_THRESHOLD 0.95
+
 enum {
   ELANPRESS_0903,
   ELANPRESS_0C3D,
@@ -102,7 +107,8 @@ static const ElanpressDeviceConfig elanpress_devices[] = {
   /* 96x96 (ASUS VivoBook X515DAP, fw 0x0170), one subject. Full-search
    * scores (FP_ELANPRESS_THRESHOLD=1.5) against a 20-touch enrolment: 20
    * touches of the enrolled finger 0.710 to 0.857, 10 non-enrolled touches
-   * at most 0.514. Provisional: few impostor touches, no second person. */
+   * at most 0.514. Provisional: few impostor touches, no second person.
+   * Only for 96x96 pads, see ELANPRESS_0903_OTHER_THRESHOLD. */
   [ELANPRESS_0903] = { 0.70, 20, 3, 0.85 },
   /* 64x88. 140-image pool, one subject: 0/91 impostor images accepted, ~60%
    * of genuine touches. Re-processing that pool's raw frames, one image per
