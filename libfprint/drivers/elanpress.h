@@ -90,6 +90,7 @@ G_DECLARE_FINAL_TYPE (FpiDeviceElanPress, fpi_device_elanpress, FPI,
 
 
 enum {
+  ELANPRESS_0903,
   ELANPRESS_0C3D,
   ELANPRESS_0C4B,
   ELANPRESS_0C4D,
@@ -98,6 +99,9 @@ enum {
 };
 
 static const ElanpressDeviceConfig elanpress_devices[] = {
+  /* ASUS VivoBook X515DAP. Not measured yet: the strictest cutoff used by
+   * the sibling pads, until genuine and impostor scores are collected. */
+  [ELANPRESS_0903] = { 0.86, 20, 3, 0.85 },
   /* 64x88. 140-image pool, one subject: 0/91 impostor images accepted, ~60%
    * of genuine touches. Re-processing that pool's raw frames, one image per
    * enroll touch instead of three accepted a fifth fewer genuine touches,
@@ -128,6 +132,7 @@ static const ElanpressDeviceConfig elanpress_devices[] = {
 };
 
 static const FpIdEntry elanpress_id_table[] = {
+  {.vid = ELANPRESS_VEND_ID, .pid = 0x0903, .driver_data = ELANPRESS_0903, },
   {.vid = ELANPRESS_VEND_ID, .pid = 0x0c3d, .driver_data = ELANPRESS_0C3D, },
   {.vid = ELANPRESS_VEND_ID, .pid = 0x0c4b, .driver_data = ELANPRESS_0C4B, },
   {.vid = ELANPRESS_VEND_ID, .pid = 0x0c4d, .driver_data = ELANPRESS_0C4D, },
